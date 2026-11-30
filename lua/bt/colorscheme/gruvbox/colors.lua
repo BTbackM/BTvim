@@ -66,22 +66,22 @@ return {
 		neutral_orange = oklch(0.62173515, 0.17067225, 45.81164151),
 	},
 	custom = {
-		black = oklch(0.34406754, 0.00660333, 48.52290868),
-		gray = oklch(0.45, 0.02, 61.00),
-		blue = oklch(0.18, 0.20, 258.00),
-		dark_blue = oklch(0.18, 0.15, 270.00),
+		black = oklch(0.35, 0.007, 48.50), -- 3E3937
+		gray = oklch(0.45, 0.02, 61.00), -- 5E534A
+		blue = oklch(0.18, 0.20, 258.00), -- 040067
+		dark_blue = oklch(0.18, 0.15, 270.00), -- 090052
 		neutral_blue = oklch(0.48, 0.05, 200.00),
 		green = oklch(0.38729470, 0.12840683, 142.58881157),
 		orange = oklch(0.68, 0.15, 50.20),
 		-- orange = oklch(0.69579341, 0.20425910, 43.49103689),
-		red = oklch(0.30, 0.25, 20.25),
+		red = oklch(0.30, 0.25, 20.25), -- 810000
 		yellow = oklch(0.60, 0.15, 75.15),
 		dark_yellow = oklch(0.61764410, 0.12766406, 70.67394324),
 		purple = oklch(0.35, 0.30, 280.00),
-		dark_purple = oklch(0.19, 0.30, 285.50),
+		dark_purple = oklch(0.19, 0.30, 285.50), -- 300092
 		blue_gray = oklch(0.48183596, 0.03102090, 190.28645805),
 		pink = oklch(0.35, 0.55, 350.25),
-		dark_pink = oklch(0.12, 0.80, 345.50),
+		dark_pink = oklch(0.12, 0.80, 345.50), -- 83003F
 		aqua = oklch(0.60, 0.10, 145.25),
 	},
 }
