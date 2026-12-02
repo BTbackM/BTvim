@@ -99,9 +99,6 @@ return {
 		"ellisonleao/gruvbox.nvim",
 		enabled = true,
 		priority = 1000,
-		dependencies = {
-			"mistweaverco/kulala.nvim",
-		},
 		config = function()
 			vim.o.background = "light"
 
