@@ -42,6 +42,13 @@ end
 local opts = {
 	legacy_commands = false,
 	workspaces = workspaces,
+	-- Use the typed name as the filename (like the Obsidian app); random id only when empty.
+	note_id_func = function(title)
+		if title and title ~= "" then
+			return title
+		end
+		return require("obsidian.builtin").zettel_id()
+	end,
 	daily_notes = {
 		folder = "Daily",
 	},
