@@ -46,6 +46,7 @@ local opts = {
 			{ "<leader>c", group = "Conform" },
 			{ "<leader>R", group = "Request" },
 			{ "<leader>d", group = "Diagnostics" },
+			{ "<leader>z", group = "Fold" },
 		},
 	},
 }
