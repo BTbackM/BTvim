@@ -30,6 +30,7 @@ local function get_highlights()
 	local nvim_cmp_hl = require("bt.colorscheme.gruvbox.hl.plugins.nvim-cmp")
 	local nvim_tree_hl = require("bt.colorscheme.gruvbox.hl.plugins.nvim-tree")
 	local nvim_treesitter_hl = require("bt.colorscheme.gruvbox.hl.plugins.nvim-treesitter")
+	local snippets_hl = require("bt.colorscheme.gruvbox.hl.plugins.snippets")
 
 	-- LSP highlight
 	local astro_hl = require("bt.colorscheme.gruvbox.hl.lsp.astro")
@@ -50,9 +51,11 @@ local function get_highlights()
 	local razor_hl = require("bt.colorscheme.gruvbox.hl.lsp.razor")
 	local rust_hl = require("bt.colorscheme.gruvbox.hl.lsp.rust")
 	local sh_hl = require("bt.colorscheme.gruvbox.hl.lsp.sh")
+	local ssh_hl = require("bt.colorscheme.gruvbox.hl.lsp.ssh")
 	local tmux_hl = require("bt.colorscheme.gruvbox.hl.lsp.tmux")
 	local toml_hl = require("bt.colorscheme.gruvbox.hl.lsp.toml")
 	local ts_hl = require("bt.colorscheme.gruvbox.hl.lsp.ts")
+	local xml_hl = require("bt.colorscheme.gruvbox.hl.lsp.xml")
 	local zsh_hl = require("bt.colorscheme.gruvbox.hl.lsp.zsh")
 
 	hls = concat_highlights(
@@ -61,6 +64,7 @@ local function get_highlights()
 		nvim_cmp_hl,
 		nvim_tree_hl,
 		nvim_treesitter_hl,
+		snippets_hl,
 		astro_hl,
 		cs_hl,
 		css_hl,
@@ -79,9 +83,11 @@ local function get_highlights()
 		razor_hl,
 		rust_hl,
 		sh_hl,
+		ssh_hl,
 		tmux_hl,
 		toml_hl,
 		ts_hl,
+		xml_hl,
 		zsh_hl
 	)
 

@@ -45,6 +45,8 @@ local opts = {
 			{ "<leader>l", group = "LSP" },
 			{ "<leader>c", group = "Conform" },
 			{ "<leader>R", group = "Request" },
+			{ "<leader>d", group = "Diagnostics" },
+			{ "<leader>z", group = "Fold" },
 		},
 	},
 }
@@ -67,6 +69,74 @@ local kmaps = {
 			})
 		end,
 		desc = "Conform format",
+	},
+	{
+		"<leader>cf",
+		function()
+			local opts = {
+				timeout_ms = 5000,
+				lsp_format = "fallback",
+			}
+			if vim.api.nvim_get_mode().mode == "V" then
+				local start_row, end_row = vim.fn.line("v"), vim.fn.line(".")
+				if start_row > end_row then
+					start_row, end_row = end_row, start_row
+				end
+				local last_line = vim.api.nvim_buf_get_lines(0, end_row - 1, end_row, true)[1]
+				opts.range = { ["start"] = { start_row, 0 }, ["end"] = { end_row, #last_line } }
+			end
+			require("conform").format(opts, function(err)
+				if not err then
+					vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", false)
+				end
+			end)
+		end,
+		mode = "x",
+		desc = "Conform format selection",
+	},
+
+	-- Diagnostics
+	{
+		"<leader>dn",
+		function()
+			vim.diagnostic.jump({
+				count = 1,
+				float = true,
+			})
+		end,
+		desc = "Next diagnostic",
+	},
+	{
+		"<leader>dp",
+		function()
+			vim.diagnostic.jump({
+				count = -1,
+				float = true,
+			})
+		end,
+		desc = "Prev diagnostic",
+	},
+	{
+		"<leader>dN",
+		function()
+			vim.diagnostic.jump({
+				count = 1,
+				float = true,
+				severity = vim.diagnostic.severity.ERROR,
+			})
+		end,
+		desc = "Next error",
+	},
+	{
+		"<leader>dP",
+		function()
+			vim.diagnostic.jump({
+				count = -1,
+				float = true,
+				severity = vim.diagnostic.severity.ERROR,
+			})
+		end,
+		desc = "Prev error",
 	},
 
 	-- Rest
