@@ -10,6 +10,14 @@ return {
 		---@type render.md.UserConfig
 		opts = {
 			file_types = { "markdown" },
+			checkbox = {
+				custom = {
+					forwarded = { raw = "[>]", rendered = "󰧚 ", highlight = "RenderMarkdownWarn" },
+					cancelled = { raw = "[~]", rendered = " ", highlight = "RenderMarkdownError" },
+					important = { raw = "[!]", rendered = " ", highlight = "RenderMarkdownError" },
+					done = { raw = "[v]", rendered = " ", highlight = "RenderMarkdownChecked" },
+				},
+			},
 		},
 	},
 }
