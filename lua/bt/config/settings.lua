@@ -66,7 +66,7 @@ function M.load()
 		rest = true,
 		rust = true,
 		snippets = true,
-		supermaven = true,
+		supermaven = false,
 		telescope = true,
 		which_key = true,
 	}
