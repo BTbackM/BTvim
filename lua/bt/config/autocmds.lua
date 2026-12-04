@@ -13,12 +13,15 @@ local fold_kinds = { [6] = true, [9] = true, [12] = true } -- Method, Constructo
 local function fold_functions(bufnr)
 	local params = { textDocument = vim.lsp.util.make_text_document_params(bufnr) }
 	vim.lsp.buf_request_all(bufnr, "textDocument/documentSymbol", params, function(results)
-		local lines = {}
-		local function walk(symbols)
-			for _, sym in ipairs(symbols or {}) do
+		-- Each symbol gives candidate start lines: the name line first, then the range start.
+		-- `range` includes attributes (e.g. [HttpGet]) but the fold starts at the signature.
+		local symbols = {}
+		local function walk(list)
+			for _, sym in ipairs(list or {}) do
 				local range = sym.range or (sym.location and sym.location.range)
 				if fold_kinds[sym.kind] and range then
-					table.insert(lines, range.start.line + 1)
+					local name_line = (sym.selectionRange or range).start.line + 1
+					table.insert(symbols, { name_line, range.start.line + 1 })
 				end
 				walk(sym.children)
 			end
@@ -31,13 +34,22 @@ local function fold_functions(bufnr)
 		if win == -1 then
 			return
 		end
-		table.sort(lines, function(a, b)
-			return a > b
+		table.sort(symbols, function(a, b)
+			return a[1] > b[1]
 		end)
 		vim.api.nvim_win_call(win, function()
 			vim.cmd("normal! zR")
-			for _, lnum in ipairs(lines) do
-				pcall(vim.cmd, lnum .. "foldclose")
+			-- `:{n}foldclose` closes the fold *containing* line n, so only close lines that start a fold.
+			local function starts_fold(lnum)
+				return vim.fn.foldlevel(lnum) > (lnum > 1 and vim.fn.foldlevel(lnum - 1) or 0)
+			end
+			for _, candidates in ipairs(symbols) do
+				for _, lnum in ipairs(candidates) do
+					if starts_fold(lnum) then
+						pcall(vim.cmd, lnum .. "foldclose")
+						break
+					end
+				end
 			end
 		end)
 	end)
