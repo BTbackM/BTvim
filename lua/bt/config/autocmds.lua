@@ -141,7 +141,11 @@ local languages = {
 }
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = languages,
-	callback = function()
-		vim.treesitter.start()
+	callback = function(event)
+		-- A parser/query mismatch must not abort FileType, or ft-lazy plugins (kotlin.nvim) never load
+		local ok, err = pcall(vim.treesitter.start, event.buf)
+		if not ok then
+			vim.notify_once("Treesitter: " .. tostring(err):match("[^\n]*"), vim.log.levels.WARN)
+		end
 	end,
 })

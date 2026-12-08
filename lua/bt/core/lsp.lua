@@ -81,7 +81,7 @@ vim.lsp.enable({
 	"gopls",
 	"html",
 	-- "kotlin_language_server",
-	"kotlin_lsp",
+	-- "kotlin_lsp", -- started by kotlin.nvim, enabling it here breaks its settings and inlay hints
 	"lemminx",
 	"lua_ls",
 	-- "omnisharp",
