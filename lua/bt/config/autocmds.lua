@@ -83,9 +83,19 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			end
 		end
 
+		kmap("K", function()
+			vim.lsp.buf.hover({
+				max_width = math.floor(vim.o.columns * 0.6),
+				max_height = math.floor(vim.o.lines * 0.5),
+			})
+		end, "Hover")
+
 		local client = vim.lsp.get_client_by_id(event.data.client_id)
 		if client and client.name == "roslyn" then
 			map_csproj_picker(event.buf, client.root_dir)
+		end
+		if client and client.name == "kotlin_lsp" then
+			require("bt.core.kotlin-hover").attach(client)
 		end
 
 		if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_documentSymbol, event.buf) then
