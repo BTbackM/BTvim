@@ -8,6 +8,9 @@ return {
 		dependencies = {
 			{
 				"nvim-treesitter/nvim-treesitter",
+				branch = "main",
+				-- Rebuild parsers on update, or the bundled queries drift ahead of compiled parsers
+				build = ":TSUpdate",
 				opts = function(_, opts)
 					opts.ensure_installed = opts.ensure_installed or {}
 					table.insert(opts.ensure_installed, "http")
