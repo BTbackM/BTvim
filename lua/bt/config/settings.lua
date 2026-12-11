@@ -36,7 +36,7 @@ function M.load()
 	}
 
 	for k, v in pairs(options) do
-		vim.opt[k] = v
+		vim.o[k] = v
 	end
 
 	local globals = {
