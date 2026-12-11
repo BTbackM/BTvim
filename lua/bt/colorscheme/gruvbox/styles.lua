@@ -12,6 +12,7 @@ local M = {
 	call = style(colors.light.aqua),
 	type = style(c.dark_yellow, true),
 	constant = style(c.purple),
+	special = style(c.dark_purple),
 	string = style(c.gray, false, true),
 	key = style(c.blue, true),
 	property = style(c.blue),
