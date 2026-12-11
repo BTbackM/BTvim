@@ -1,7 +1,7 @@
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 
 vim.lsp.config("lua_ls", {
-	filetypes = { "lua", "c" },
+	filetypes = { "lua" },
 	root_markers = {
 		".luarc.json",
 		".luarc.jsonc",

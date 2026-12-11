@@ -4,10 +4,9 @@ return {
 		ft = "lua",
 		opts = {
 			library = {
-				{
-					path = "${3rd}/luv/library",
-					words = { "vim%.uv" },
-				},
+				"${3rd}/luv/library",
+				"lazy.nvim",
+				"telescope.nvim",
 			},
 		},
 	},
