@@ -138,11 +138,6 @@ local kmaps = {
 		end,
 		desc = "Prev error",
 	},
-
-	-- Rest
-	-- { "<leader>rc", ":Rest cookies<CR>", desc = "Rest cookies" },
-	-- { "<leader>rr", ":Rest run<CR>", desc = "Rest run" },
-	-- { "<leader>rl", ":Rest last<CR>", desc = "Rest last request" },
 }
 
 return {
