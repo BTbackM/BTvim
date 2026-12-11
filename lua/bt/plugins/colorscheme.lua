@@ -56,6 +56,7 @@ local function get_highlights()
 	local toml_hl = require("bt.colorscheme.gruvbox.hl.lsp.toml")
 	local ts_hl = require("bt.colorscheme.gruvbox.hl.lsp.ts")
 	local xml_hl = require("bt.colorscheme.gruvbox.hl.lsp.xml")
+	local yaml_hl = require("bt.colorscheme.gruvbox.hl.lsp.yaml")
 	local zsh_hl = require("bt.colorscheme.gruvbox.hl.lsp.zsh")
 
 	hls = concat_highlights(
@@ -88,6 +89,7 @@ local function get_highlights()
 		toml_hl,
 		ts_hl,
 		xml_hl,
+		yaml_hl,
 		zsh_hl
 	)
 
