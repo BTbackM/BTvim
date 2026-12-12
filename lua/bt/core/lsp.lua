@@ -124,3 +124,27 @@ end, {
 	end,
 	desc = "Show raw LSP client capabilities and settings",
 })
+
+-- Workaround: Neovim drops all but the first semantic token on closed fold lines, remove once fixed upstream
+local highlighter = vim.lsp.semantic_tokens.__STHighlighter
+if highlighter and highlighter.on_win then
+	for i = 1, math.huge do
+		local name = debug.getupvalue(highlighter.on_win, i)
+		if not name then
+			break
+		end
+		if name == "check_fold" then
+			debug.setupvalue(highlighter.on_win, i, function(lnum, foldend)
+				if foldend and lnum <= foldend then
+					return true, foldend
+				end
+				local start = vim.fn.foldclosed(lnum)
+				if start == -1 or start == lnum then
+					return false, nil
+				end
+				return true, vim.fn.foldclosedend(lnum)
+			end)
+			break
+		end
+	end
+end
