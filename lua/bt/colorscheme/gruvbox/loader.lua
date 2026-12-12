@@ -27,7 +27,6 @@ function M.load()
 					error(("Duplicate highlight %s in %s and %s"):format(name, owners[key], module))
 				end
 				owners[key] = module
-				-- Neovim group names are case-insensitive, Lua keys are not.
 				if names[key] then
 					highlights[names[key]] = nil
 				end

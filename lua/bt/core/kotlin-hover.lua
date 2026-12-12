@@ -1,9 +1,4 @@
--- Reshape kotlin-lsp hover markdown for Neovim floats:
---   * move the trailing ```kotlin signature block to the top, like IntelliJ/gopls
---   * replace local [label](file:/jar:/jrt:...) links with `label`; they cannot be
---     followed from a float and their long, concealed URLs inflate the float width
--- Applied by wrapping client.request, the same hook kotlin.nvim uses, because
--- vim.lsp.buf.hover bypasses the handlers table.
+-- Wraps client.request because vim.lsp.buf.hover bypasses the handlers table
 
 local M = {}
 
@@ -13,7 +8,7 @@ local function strip_local_links(text)
 	return (
 		text:gsub("%[([^%]]-)%]%((%a+):[^%)]*%)", function(label, scheme)
 			if not local_schemes[scheme] then
-				return nil -- keep http(s) and other links unchanged
+				return nil
 			end
 			if label:match("^`.*`$") then
 				return label
@@ -24,7 +19,6 @@ local function strip_local_links(text)
 end
 
 local function signature_first(text)
-	-- Trailing fenced kotlin block; %1 reuses the opening fence (``` or ````)
 	local body, fence, code = text:match("^(.-)\n?(```+)kotlin\n(.-)\n%2%s*$")
 	if not body or vim.trim(body) == "" then
 		return text
@@ -49,7 +43,6 @@ function M.patch(result)
 	end
 end
 
---- Idempotent.
 ---@param client vim.lsp.Client
 function M.attach(client)
 	if client._bt_hover_wrapped then

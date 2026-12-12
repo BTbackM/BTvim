@@ -1,11 +1,7 @@
--- :LspStatus and :LspClientInfo, registered in bt.core.lsp
-
 local M = {}
 
 local ns = vim.api.nvim_create_namespace("bt-lsp-status")
 
--- Label, method, static server capability. A method that is supported without its
--- static capability was registered dynamically after startup.
 local features = {
 	{ "Completion", "textDocument/completion", "completionProvider" },
 	{ "Signature help", "textDocument/signatureHelp", "signatureHelpProvider" },
@@ -72,13 +68,11 @@ end
 ---@param client vim.lsp.Client
 ---@return string
 local function client_state(client)
-	-- vim.lsp.get_clients() only returns initialized clients
 	local state = client:is_stopped() and "stopping" or "ready"
 	local version = vim.tbl_get(client, "server_info", "version")
 	if type(version) ~= "string" then
 		return state
 	end
-	-- gopls reports its whole build info as JSON
 	local ok, info = pcall(vim.json.decode, version)
 	if ok and type(info) == "table" then
 		version = info.Version
@@ -99,7 +93,6 @@ end
 ---@param bufnr integer
 ---@return string
 local function format_diagnostics(client, bufnr)
-	-- Push and pull diagnostics use separate namespaces: nvim.lsp.<name>.<id>[.<pull id>]
 	local prefix = ("nvim.lsp.%s.%d"):format(client.name, client.id)
 	local counts = {}
 	local namespaces = vim.diagnostic.get_namespaces()
@@ -121,7 +114,6 @@ local function format_diagnostics(client, bufnr)
 	return #parts > 0 and table.concat(parts, ", ") or "none"
 end
 
---- Best guess, Neovim does not record why a config was skipped.
 ---@param config vim.lsp.Config
 ---@param bufnr integer
 ---@return string
@@ -157,11 +149,9 @@ local function build_status(bufnr)
 	end
 
 	local function add_field(label, value)
-		-- A newline in a server-provided value would break nvim_buf_set_lines
 		add(("   • %s: %s"):format(label, (value:gsub("%s*\n%s*", " "))))
 	end
 
-	-- Header
 	local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":t")
 	add(
 		("  LSP Status for buffer %d: %s (%s)"):format(
@@ -176,7 +166,6 @@ local function build_status(bufnr)
 		add("  No active LSP clients", "DiagnosticWarn")
 	end
 
-	-- Clients
 	local attached = {}
 	for i, client in ipairs(clients) do
 		attached[client.name] = true
@@ -193,7 +182,6 @@ local function build_status(bufnr)
 		add_field("Diagnostics", format_diagnostics(client, bufnr))
 	end
 
-	-- Enabled for this filetype, but not attached
 	local skipped = vim.tbl_filter(function(config)
 		return not attached[config.name]
 	end, vim.lsp.get_configs({ enabled = true, filetype = filetype }))
@@ -212,7 +200,6 @@ local function build_status(bufnr)
 		return lines, marks
 	end
 
-	-- Capability table, one column per client
 	local label_width = 22
 	local widths = {}
 	local header = (" "):rep(label_width)
@@ -266,7 +253,6 @@ function M.status()
 	end
 end
 
---- Raw capabilities and settings, for one client or for all clients of the current buffer.
 ---@param name string?
 function M.client_info(name)
 	local filter = name and { name = name } or { bufnr = vim.api.nvim_get_current_buf() }

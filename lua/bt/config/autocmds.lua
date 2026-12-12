@@ -10,18 +10,14 @@ end
 
 local function_kinds = { [6] = true, [9] = true, [12] = true, [25] = true } -- Method, Constructor, Function, Operator
 
---- Closes the outermost fold that contains `lnum` and lies inside lines `first`..`last`.
---- Returns false when there is none.
 local function close_fold_within(lnum, first, last)
-	-- `:foldclose` only closes the innermost open fold at a line, so walk outwards one fold at a
-	-- time until the next one would leave the symbol (class, region, ...).
 	local start, finish, steps = nil, nil, 0
 	local s, e = vim.fn.foldclosed(lnum), vim.fn.foldclosedend(lnum)
 	while true do
 		vim.cmd("silent! " .. lnum .. "foldclose")
 		local new_s, new_e = vim.fn.foldclosed(lnum), vim.fn.foldclosedend(lnum)
 		if new_s == s and new_e == e then
-			break -- nothing left to close
+			break
 		end
 		s, e, steps = new_s, new_e, steps + 1
 		if s < first or e > last then
@@ -29,7 +25,6 @@ local function close_fold_within(lnum, first, last)
 		end
 		start, finish = s, e
 	end
-	-- Undo the walk, then close only the fold it found, from that fold's own first line.
 	for _ = 1, steps do
 		vim.cmd(lnum .. "foldopen")
 	end
@@ -65,7 +60,6 @@ local function fold_functions(bufnr)
 		for _, res in pairs(results) do
 			walk(res.result)
 		end
-		-- Innermost first: a nested function has to be closed while its parent is still open.
 		table.sort(ranges, function(a, b)
 			if a[1] ~= b[1] then
 				return a[1] > b[1]
@@ -76,7 +70,6 @@ local function fold_functions(bufnr)
 			-- Not `zR`: it changes 'foldlevel', which nvim-ufo needs to stay high.
 			vim.cmd("silent! %foldopen!")
 			for _, range in ipairs(ranges) do
-				-- The body is the last fold inside the symbol, wherever the server starts it.
 				for lnum = range[2], range[1], -1 do
 					if close_fold_within(lnum, range[1], range[2]) then
 						break

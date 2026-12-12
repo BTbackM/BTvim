@@ -8,7 +8,6 @@ local function is_float(win)
 	return vim.api.nvim_win_get_config(win).relative ~= ""
 end
 
--- Open the response pane in a centered floating window (or focus it if open)
 local function open_float()
 	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
 		if vim.b[vim.api.nvim_win_get_buf(win)].__pane_group == GROUP then
@@ -32,21 +31,18 @@ local function open_float()
 		title_pos = "center",
 	})
 	require("rest-nvim.ui.result").enter(win)
-	-- Same winbar rest.nvim sets lazily, which a float may miss
 	vim.wo[win].winbar = "%#Normal# %{%v:lua.require('rest-nvim.ui.panes').winbar()%}"
 		.. "%=%<%{%v:lua.require('rest-nvim.ui.result').stat_winbar()%}"
 		.. " %#RestText#|%#Normal# %#RestText#Press %#Keyword#?%#RestText# for help%#Normal# "
 	vim.wo[win].wrap = true
 	vim.wo[win].cursorline = true
 
-	-- Close the float when focus leaves it
 	vim.api.nvim_create_autocmd("WinLeave", {
 		group = vim.api.nvim_create_augroup("BtRestFloat", { clear = true }),
 		callback = function()
 			local cur = vim.api.nvim_get_current_win()
 			if cur == win then
 				vim.schedule(function()
-					-- Keep it when focus moved to help or another float
 					local now = vim.api.nvim_get_current_win()
 					if vim.api.nvim_win_is_valid(win) and now ~= win and not is_float(now) then
 						vim.api.nvim_win_close(win, true)
@@ -57,8 +53,6 @@ local function open_float()
 	})
 end
 
--- Add a "Body" pane, shown first, holding only the (formatted) response body.
--- rest.nvim has no API for extra panes, so this wraps its pane group constructor.
 local function add_body_pane()
 	local lines, ft
 	local paneui = require("rest-nvim.ui.panes")
@@ -129,8 +123,7 @@ return {
 		init = function()
 			vim.filetype.add({ extension = { rest = "http" } })
 
-			-- Upstream `run_last` waits for the response outside an async task, so
-			-- `:Rest last` always reports "request failed". Run it inside one.
+			-- Upstream `run_last` always fails outside an async task
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("BtRestLast", { clear = true }),
 				pattern = "http",
@@ -144,7 +137,6 @@ return {
 				end,
 			})
 
-			-- Close the response float with q / <Esc> (splits from `:Rest open` are untouched)
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("BtRestFloatClose", { clear = true }),
 				pattern = "rest_nvim_result",
@@ -162,7 +154,6 @@ return {
 				end,
 			})
 
-			-- Response bodies are formatted with `gq`, which needs a JSON formatter
 			if vim.fn.executable("jq") == 1 then
 				vim.api.nvim_create_autocmd("FileType", {
 					group = vim.api.nvim_create_augroup("BtRest", { clear = true }),
@@ -173,13 +164,12 @@ return {
 				})
 			end
 		end,
-		-- `<leader>rr` is left alone, it restarts Neovim
 		keys = {
 			{
 				"<leader>rs",
 				function()
 					require("rest-nvim.ui.result").clear()
-					-- Parses the request under the cursor, so run it before the float takes focus
+					-- Must run before the float takes focus, it parses the request under the cursor
 					require("rest-nvim.request").run()
 					open_float()
 				end,
