@@ -1,4 +1,4 @@
-if vim.g.rust then
+if not vim.g.rust then
 	return {}
 end
 
@@ -12,10 +12,9 @@ local opts = {
 	},
 }
 
-local otps = {}
-
 return {
 	{
+		-- Starts rust-analyzer itself, do not enable rust_analyzer in bt.core.lsp
 		"mrcjkb/rustaceanvim",
 		version = "^9",
 		lazy = false,
@@ -25,8 +24,5 @@ return {
 		tag = "stable",
 		event = { "BufRead Cargo.toml" },
 		opts = opts,
-		config = function()
-			require("crates").setup(otps)
-		end,
 	},
 }

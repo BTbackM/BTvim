@@ -57,10 +57,63 @@ local function open_float()
 	})
 end
 
+-- Add a "Body" pane, shown first, holding only the (formatted) response body.
+-- rest.nvim has no API for extra panes, so this wraps its pane group constructor.
+local function add_body_pane()
+	local lines, ft
+	local paneui = require("rest-nvim.ui.panes")
+	local create = paneui.create_pane_group
+
+	---@diagnostic disable-next-line: duplicate-set-field
+	paneui.create_pane_group = function(name, panes, opts)
+		if name == GROUP then
+			table.insert(panes, 1, {
+				name = "Body",
+				render = function(self)
+					if lines and vim.bo[self.bufnr].filetype ~= ft then
+						vim.bo[self.bufnr].filetype = ft
+					end
+					vim.api.nvim_buf_set_lines(self.bufnr, 0, -1, false, lines or { "Loading..." })
+				end,
+			})
+		end
+		return create(name, panes, opts)
+	end
+
+	local group = vim.api.nvim_create_augroup("BtRestBody", { clear = true })
+	vim.api.nvim_create_autocmd("User", {
+		group = group,
+		pattern = "RestRequest",
+		callback = function()
+			lines = nil
+		end,
+	})
+	vim.api.nvim_create_autocmd("User", {
+		group = group,
+		pattern = "RestResponse",
+		callback = function()
+			local body = _G.rest_response.body or ""
+			ft = "text"
+			if vim.fn.executable("jq") == 1 then
+				local out = vim.system({ "jq", "." }, { stdin = body, text = true }):wait()
+				local json = vim.trim(out.stdout or "")
+				if out.code == 0 and json ~= "" then
+					body, ft = json, "json"
+				end
+			end
+			if body:find("%z") then
+				body = "Binary answer"
+			end
+			lines = vim.split(body, "\r?\n")
+		end,
+	})
+end
+
 return {
 	{
 		"rest-nvim/rest.nvim",
 		lazy = false,
+		config = add_body_pane,
 		dependencies = {
 			{
 				"nvim-treesitter/nvim-treesitter",
