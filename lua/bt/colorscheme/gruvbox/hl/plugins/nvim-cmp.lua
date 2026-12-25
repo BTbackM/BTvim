@@ -1,24 +1,8 @@
-local colors = require("bt.colorscheme.gruvbox.colors")
+local s = require("bt.colorscheme.gruvbox.styles")
 
 return {
-	["CmpItemAbbrMatch"] = {
-		fg = colors["custom"].blue,
-		bold = true,
-		italic = false,
-	},
-	["CmpItemKindVariable"] = {
-		fg = colors["custom"].purple,
-		bold = true,
-		italic = false,
-	},
-	["CmpItemKindSnippet"] = {
-		fg = colors["custom"].red,
-		bold = true,
-		italic = false,
-	},
-	["CmpItemKindFunction"] = {
-		fg = colors["custom"].blue,
-		bold = true,
-		italic = false,
-	},
+	CmpItemAbbrMatch = s.accent,
+	CmpItemKindVariable = s.extend(s.constant, { bold = true }),
+	CmpItemKindSnippet = s.keyword,
+	CmpItemKindFunction = s.func,
 }

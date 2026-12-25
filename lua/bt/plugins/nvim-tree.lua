@@ -17,7 +17,6 @@ local function abbreviate_label(label)
 end
 
 local function nvim_tree_config(_, opts)
-	-- nvim-tree has no public node-label transform, so adapt only rendered text.
 	local builder = require("nvim-tree.renderer.builder")
 	local icon_name_decorated = builder.icon_name_decorated
 	function builder:icon_name_decorated(node)

@@ -8,17 +8,51 @@ local function map_csproj_picker(bufnr, root)
 	end, { buffer = bufnr, desc = "LSP: Find C# projects" })
 end
 
-local fold_kinds = { [6] = true, [9] = true, [12] = true } -- Method, Constructor, Function
+local function_kinds = { [6] = true, [9] = true, [12] = true, [25] = true } -- Method, Constructor, Function, Operator
+
+local function close_fold_within(lnum, first, last)
+	local start, finish, steps = nil, nil, 0
+	local s, e = vim.fn.foldclosed(lnum), vim.fn.foldclosedend(lnum)
+	while true do
+		vim.cmd("silent! " .. lnum .. "foldclose")
+		local new_s, new_e = vim.fn.foldclosed(lnum), vim.fn.foldclosedend(lnum)
+		if new_s == s and new_e == e then
+			break
+		end
+		s, e, steps = new_s, new_e, steps + 1
+		if s < first or e > last then
+			break
+		end
+		start, finish = s, e
+	end
+	for _ = 1, steps do
+		vim.cmd(lnum .. "foldopen")
+	end
+	if not start then
+		return false
+	end
+	for _ = 1, vim.fn.foldlevel(start) do
+		vim.cmd(start .. "foldclose")
+		if vim.fn.foldclosedend(start) >= finish then
+			break
+		end
+	end
+	return true
+end
 
 local function fold_functions(bufnr)
+	local win = vim.api.nvim_get_current_win()
 	local params = { textDocument = vim.lsp.util.make_text_document_params(bufnr) }
 	vim.lsp.buf_request_all(bufnr, "textDocument/documentSymbol", params, function(results)
-		local lines = {}
+		if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= bufnr then
+			return
+		end
+		local ranges = {}
 		local function walk(symbols)
 			for _, sym in ipairs(symbols or {}) do
 				local range = sym.range or (sym.location and sym.location.range)
-				if fold_kinds[sym.kind] and range then
-					table.insert(lines, range.start.line + 1)
+				if function_kinds[sym.kind] and range and range.start.line < range["end"].line then
+					table.insert(ranges, { range.start.line + 1, range["end"].line + 1 })
 				end
 				walk(sym.children)
 			end
@@ -26,18 +60,21 @@ local function fold_functions(bufnr)
 		for _, res in pairs(results) do
 			walk(res.result)
 		end
-
-		local win = vim.fn.bufwinid(bufnr)
-		if win == -1 then
-			return
-		end
-		table.sort(lines, function(a, b)
-			return a > b
+		table.sort(ranges, function(a, b)
+			if a[1] ~= b[1] then
+				return a[1] > b[1]
+			end
+			return a[2] < b[2]
 		end)
 		vim.api.nvim_win_call(win, function()
-			vim.cmd("normal! zR")
-			for _, lnum in ipairs(lines) do
-				pcall(vim.cmd, lnum .. "foldclose")
+			-- Not `zR`: it changes 'foldlevel', which nvim-ufo needs to stay high.
+			vim.cmd("silent! %foldopen!")
+			for _, range in ipairs(ranges) do
+				for lnum = range[2], range[1], -1 do
+					if close_fold_within(lnum, range[1], range[2]) then
+						break
+					end
+				end
 			end
 		end)
 	end)
@@ -71,16 +108,26 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			end
 		end
 
+		kmap("K", function()
+			vim.lsp.buf.hover({
+				max_width = math.floor(vim.o.columns * 0.6),
+				max_height = math.floor(vim.o.lines * 0.5),
+			})
+		end, "Hover")
+
 		local client = vim.lsp.get_client_by_id(event.data.client_id)
 		if client and client.name == "roslyn" then
 			map_csproj_picker(event.buf, client.root_dir)
+		end
+		if client and client.name == "kotlin_lsp" then
+			require("bt.core.kotlin-hover").attach(client)
 		end
 
 		if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_documentSymbol, event.buf) then
 			kmap("<leader>zf", function()
 				fold_functions(event.buf)
 			end, "Fold functions/methods")
-			kmap("<leader>zF", "zR", "Unfold all")
+			kmap("<leader>zF", "<Cmd>silent! %foldopen!<CR>", "Unfold all")
 		end
 
 		if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then
@@ -129,7 +176,11 @@ local languages = {
 }
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = languages,
-	callback = function()
-		vim.treesitter.start()
+	callback = function(event)
+		-- A parser/query mismatch must not abort FileType, or ft-lazy plugins (kotlin.nvim) never load
+		local ok, err = pcall(vim.treesitter.start, event.buf)
+		if not ok then
+			vim.notify_once("Treesitter: " .. tostring(err):match("[^\n]*"), vim.log.levels.WARN)
+		end
 	end,
 })

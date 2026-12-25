@@ -73,7 +73,7 @@ local kmaps = {
 	{
 		"<leader>cf",
 		function()
-			local opts = {
+			local options = {
 				timeout_ms = 5000,
 				lsp_format = "fallback",
 			}
@@ -83,9 +83,9 @@ local kmaps = {
 					start_row, end_row = end_row, start_row
 				end
 				local last_line = vim.api.nvim_buf_get_lines(0, end_row - 1, end_row, true)[1]
-				opts.range = { ["start"] = { start_row, 0 }, ["end"] = { end_row, #last_line } }
+				options.range = { ["start"] = { start_row, 0 }, ["end"] = { end_row, #last_line } }
 			end
-			require("conform").format(opts, function(err)
+			require("conform").format(options, function(err)
 				if not err then
 					vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", false)
 				end
@@ -138,11 +138,6 @@ local kmaps = {
 		end,
 		desc = "Prev error",
 	},
-
-	-- Rest
-	-- { "<leader>rc", ":Rest cookies<CR>", desc = "Rest cookies" },
-	-- { "<leader>rr", ":Rest run<CR>", desc = "Rest run" },
-	-- { "<leader>rl", ":Rest last<CR>", desc = "Rest last request" },
 }
 
 return {

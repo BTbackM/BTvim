@@ -14,7 +14,6 @@ local function linear_to_srgb(value)
 	return 1.055 * value ^ (1 / 2.4) - 0.055
 end
 
--- Convert OKLCH through OKLab and linear sRGB to a Neovim-compatible hex color.
 function M.to_hex(lightness, chroma, hue)
 	local hue_radians = math.rad(hue)
 	local a = chroma * math.cos(hue_radians)
